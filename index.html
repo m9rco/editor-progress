@@ -1,1 +1,359 @@
-<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编辑器研究进度</title><style>body{margin:12vh auto;max-width:36em;padding:1.25rem;font:18px/1.8 system-ui;color:#19324a}h1{border-bottom:5px solid #137668}</style><h1>编辑器研究进度</h1><p>Windows 环境核验中</p><p>已完成两款工具的官方文档初查，已取得第一组连接统计。</p><time>2026-12-22 13:51 UTC+8</time></html>
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eff4f9">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>编辑器研究进度</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light; --ink:#172e49; --muted:#52677d; --line:#d8e2ec; --paper:#eff4f9;
+  --blue:#2456c8; --pine:#007765; --alert:#a4420c;
+  font:16px/1.55 "Avenir Next",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p { margin:0 }
+button { font:inherit; color:inherit; background:none; padding:0; border:0; cursor:pointer; touch-action:manipulation }
+button:focus-visible { outline:3px solid #3559bd; outline-offset:3px; z-index:3 }
+button:disabled { cursor:default }
+[hidden] { display:none!important }
+svg { display:block; flex:none }
+.wrap { margin:auto; width:min(1120px,92%) }
+header { background:white; border-bottom:1px solid var(--line) }
+header .wrap,.brand,.refresh,.summary,.filters,.identity,.milestones,.details-head,.details-item h3,footer,.controls { display:flex; align-items:center }
+header .wrap,.summary,.details-head,footer { justify-content:space-between; gap:1rem }
+header .wrap { min-height:76px }
+.brand { gap:.72rem; font-size:20px; font-weight:750; letter-spacing:.02em }
+.refresh,.controls button { border:1px solid #cad7e5; border-radius:8px; background:white; min-height:40px }
+.refresh { justify-content:center; gap:.45rem; font-size:14px; font-weight:600; padding:0 14px }
+.refresh:hover,.controls button:hover:not(:disabled) { background:#edf3fd; border-color:#a8bbd5 }
+.refresh:disabled { color:var(--muted) }
+.summary { margin:clamp(28px,5.5vh,68px) 0 26px; flex-wrap:wrap; align-items:flex-end }
+h1 { font-size:clamp(26px,3vw,40px); line-height:1.3; letter-spacing:-.025em; font-weight:750; text-wrap:balance }
+.stamp,footer,#feedback { color:var(--muted); font-size:14px }
+.stamp { margin-top:10px }
+time { white-space:nowrap }
+.filters { background:#e1e9f2; padding:4px; border-radius:10px; font-size:14px; color:#435975; gap:2px }
+.filters button { padding:8px 16px; border-radius:7px; white-space:nowrap; font-weight:600 }
+.filters button:hover { color:var(--blue) }
+.filters [aria-pressed=true] { color:var(--ink); background:white; box-shadow:0 1px 4px #233d6021 }
+#error { color:#812f05; background:#fff4e4; border-left:4px solid #ca580e; padding:12px 16px; margin:0 0 16px }
+.board { background:white; border:1px solid #d2deec; border-radius:18px; box-shadow:0 8px 28px #24457507; overflow:hidden }
+.track { display:grid; grid-template-columns:23% 1fr; padding:22px 2.4%; align-items:center; position:relative }
+.track+.track { border-top:1px solid #dee6ef }
+[data-track="0"] { --accent:var(--blue); --wash:#eaf1ff; --focus:#b2c9fc }
+[data-track="1"] { --accent:var(--pine); --wash:#e3f6f2; --focus:#90d6cd }
+.identity { gap:13px }
+.identity svg { width:clamp(40px,4.5vw,62px); height:auto }
+.identity h2 { font-size:clamp(16px,1.6vw,20px); line-height:1.4; font-weight:700 }
+.identity p { font-size:14px; color:var(--muted); margin-top:4px }
+.milestones { position:relative; isolation:isolate; background-image:radial-gradient(#cedbea99 .8px,transparent .9px); background-size:12px 12px; background-position:center }
+.step {
+  --node:#718298; flex:1; min-width:0; display:grid; justify-items:center; position:relative;
+  grid-template-rows:auto 48px auto; align-items:center; padding:14px 0;
+  border-radius:12px; font-size:15px; font-weight:650
+}
+.step::before { content:""; position:absolute; inset:0 6%; z-index:-2; border:1px solid transparent; border-radius:12px }
+.step:hover::before { background:#f0f5fa }
+.step[aria-pressed=true]::before { background:var(--wash); border-color:var(--focus) }
+.step[aria-pressed=true] { color:var(--accent) }
+.step:not(:last-child)::after {
+  content:""; position:absolute; left:50%; right:-50%; top:calc(14px + 1.55em + 23px); height:2px;
+  background:repeating-linear-gradient(to right,#b6c6d8 0 5px,transparent 5px 9px);
+}
+.step.done::after { background:var(--accent) }
+.node { display:grid; place-items:center; width:28px; height:28px; color:var(--node); background:white; border:2px solid currentColor; border-radius:50%; z-index:1; box-shadow:0 0 0 4px white }
+.node::before { content:""; width:6px; height:6px; background:currentColor; border-radius:50% }
+.done,.active { --node:var(--accent) }
+.blocked { --node:var(--alert) }
+.done .node { background:var(--node); border-color:var(--node) }
+.done .node::before { width:11px; height:6px; border-radius:0; background:none; border:solid white; border-width:0 0 2.5px 2.5px; transform:translateY(-1px) rotate(-45deg) }
+.active .node::before { width:14px; height:14px }
+.blocked .node::before { width:4px; height:12px; border-radius:0; background:none; border-inline:3px solid }
+.state { font-size:13px; font-weight:600; color:var(--node) }
+.todo .state { color:var(--muted) }
+.details { border-top:1px solid var(--line); padding:24px 3.6% 32px; background:#f9fbfe }
+.details-head { margin-bottom:20px }
+.details-head h2 { display:flex; align-items:center; gap:12px; font-size:22px; line-height:1.35 }
+.details-head h2::before { content:""; width:0; height:0; border:7px solid transparent; border-left:10px solid var(--ink); margin-right:-7px }
+.controls { gap:8px; color:var(--muted); font-size:14px }
+.controls button { width:40px; display:grid; place-items:center; color:var(--ink) }
+.controls button:disabled { color:#a8b9cc }
+#ordinal { margin-right:6px }
+#explanation { display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:32px }
+.details-item { padding-left:16px; border-left:3px solid var(--accent); overflow-wrap:anywhere }
+.details-item h3 { color:var(--accent); font-size:16px; font-weight:700; gap:12px; flex-wrap:wrap }
+.details-item .state { border-radius:5px; background:var(--wash); padding:2px 8px }
+.details-item .blocked { background:#ffeadb; color:var(--alert) }
+.details-item .todo { background:#e6edf5; color:#475d74 }
+.details-item p { margin-top:8px; line-height:1.8; text-wrap:pretty }
+footer { padding:20px 2px 28px; flex-wrap:wrap }
+#feedback:empty { display:none }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(max-width:930px) {
+  .track { grid-template-columns:1fr; padding:16px 2% 20px }
+  .identity { padding:0 3% 12px; gap:8px }
+  .identity div { display:flex; flex:1; align-items:center; justify-content:space-between }
+  .identity h2 { font-size:18px }
+  .identity p { margin:0 }
+  .summary { align-items:flex-start; flex-direction:column; margin:26px 0 20px }
+}
+@media(max-width:640px) {
+  .wrap { width:94% }
+  header .wrap { min-height:64px }
+  .brand { font-size:17px; gap:8px }
+  .brand svg { width:29px }
+  .refresh { font-size:13px; padding:0 11px }
+  .filters { width:100%; font-size:13px }
+  .filters button { padding:9px 4px; flex:auto }
+  .track { padding:12px 1.5% }
+  .identity { padding-bottom:5px }
+  .identity svg { width:34px }
+  .identity h2 { font-size:16px }
+  .identity p,.stamp,footer { font-size:13px }
+  .step { font-size:clamp(12px,3.52vw,15px); padding:11px 0; grid-template-rows:auto 42px auto }
+  .step::before { inset:0 1px; border-radius:8px }
+  .step:not(:last-child)::after { top:calc(11px + 1.55em + 20px) }
+  .node { width:24px; height:24px; box-shadow:0 0 0 3px white }
+  .state { font-size:12px }
+  .details { padding:16px 5% 22px }
+  .details-head { margin-bottom:14px }
+  .details-head h2 { font-size:19px }
+  #explanation { grid-auto-flow:row; gap:18px }
+  .details-item { padding-left:11px }
+  .details-item h3,.details-item p { font-size:15px }
+  footer { gap:6px; display:grid }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .refresh:disabled svg { animation:turn 1.3s linear infinite }
+  @keyframes turn { to { transform:rotate(360deg) } }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <path d="M3 9 18 1l15 8-15 8Z" fill="#2456c8"/>
+        <path d="m3 14 15 8 15-8v6l-15 8-15-8Z" fill="#007765"/>
+        <path d="m3 24 15 8 15-8" stroke="#172e49" stroke-width="3"/>
+      </svg>
+      编辑器研究进度
+    </div>
+    <button class="refresh" id="refresh" type="button">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 5v6h-6M4 19v-6h6M20 11A8 8 0 0 0 5 8m-1 5a8 8 0 0 0 15 3"/>
+      </svg>刷新
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="summary">
+    <div>
+      <h1 id="summary">正在读取研究进度</h1>
+      <p class="stamp" id="stamp" hidden>进展更新于 <time id="updated"></time></p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="选择编辑器" hidden>
+      <button type="button" data-for="all" aria-pressed="true">全部</button>
+      <button type="button" data-for="0" aria-pressed="false">Roblox Studio</button>
+      <button type="button" data-for="1" aria-pressed="false">蛋仔工坊</button>
+    </div>
+  </div>
+  <noscript>请启用 JavaScript 以查看研究进度。</noscript>
+  <p id="error" role="alert" hidden></p>
+  <div id="board" class="board" hidden>
+    <div id="tracks"></div>
+    <section class="details" id="details" aria-labelledby="stage">
+      <div class="details-head">
+        <h2 id="stage"></h2>
+        <div class="controls">
+          <span id="ordinal"></span>
+          <button type="button" id="prev" aria-label="上一阶段">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+          <button type="button" id="next" aria-label="下一阶段">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="explanation" aria-live="polite" aria-atomic="true"></div>
+    </section>
+  </div>
+  <footer>
+    <p id="sync" hidden>最近同步 <time id="checked"></time>（北京时间）</p>
+    <p id="feedback" role="status"></p>
+    <p>页面每 60 秒自动刷新</p>
+  </footer>
+</main>
+<template id="icons">
+  <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+    <path fill="#2456c8" d="m5 31 12 6v8l13 7v7L5 46Zm26 3 24-12v24L31 59Z"/>
+    <path fill="#5888f6" d="M5 17 30 4l25 13v6L30 36 5 23Z"/>
+    <path fill="#9ebefd" d="m5 17 25-13 25 13-25 13Z"/>
+    <path fill="#fff" d="m20 17 10-5 10 5-10 5Z"/>
+    <path fill="#6996ef" d="m5 31 9-5 16 8v10Z"/>
+    <path fill="#163f99" d="M5 17v6l25 13v-6Zm14 21v8l11 6v-8Z"/>
+  </svg>
+  <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+    <path d="M4 31Q4 19 17 21L30 14l12 7q14-3 14 10v9q0 7-13 10l-13 8-13-8Q4 47 4 40Z" fill="#007765"/>
+    <path d="M5 28q0-6 12-9l13-7 13 7q12 3 12 9t-12 9l-13 8-13-8Q5 34 5 28" fill="#54c9ab"/>
+    <path d="M17 21q1-9 13-9t13 9v6q-1 9-13 9t-13-9Z" fill="#008976"/>
+    <ellipse cx="30" cy="19" rx="13" ry="9" fill="#a2ecdb"/>
+    <path d="M24 19h12m-6-4v8" fill="none" stroke="#007765" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 45v13l-13-8Q4 47 4 40v-9q3 4 13 6Z" fill="#109c85"/>
+  </svg>
+</template>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const stateName = new Map([['done','已完成'],['active','进行中'],['blocked','受阻'],['todo','待开始']]);
+const names = ['Roblox Studio','蛋仔工坊'];
+const labels = ['资料核对','环境核验','连接观察','场景实测','设计复盘'];
+const clock = new Intl.DateTimeFormat('zh-CN', {
+  timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',
+  hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+let data, selected = 0, filter = 'all', follow = true;
+const rows = [];
+function validate(value) {
+  if (!value || !Array.isArray(value.tracks) || value.tracks.length !== names.length) return false;
+  if (![value.updated,value.checked].every(t => typeof t === 'string' && Number.isFinite(Date.parse(t)))) return false;
+  return value.tracks.every((track,i) => track && track.name === names[i] &&
+    Array.isArray(track.steps) && track.steps.length === labels.length &&
+    track.steps.every((s,j) => s && s.label === labels[j] && stateName.has(s.state) && typeof s.detail === 'string'));
+}
+function add(parent,tag,cls,content) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  if (content !== undefined) el.textContent = content;
+  parent.append(el);
+  return el;
+}
+function setup() {
+  names.forEach((name,i) => {
+    const track = add(byId('tracks'),'section','track');
+    track.dataset.track = i;
+    track.setAttribute('aria-label',name);
+    const id = add(track,'div','identity');
+    id.append(byId('icons').content.children[i].cloneNode(true));
+    const title = add(id,'div','');
+    add(title,'h2','',name);
+    const count = add(title,'p','');
+    const rail = add(track,'div','milestones');
+    const steps = labels.map((label,j) => {
+      const button = add(rail,'button','step');
+      button.type = 'button';
+      button.setAttribute('aria-controls','details');
+      add(button,'span','',label);
+      const marker = add(button,'span','node');
+      marker.setAttribute('aria-hidden','true');
+      const status = add(button,'span','state');
+      button.onclick = () => choose(j);
+      button.onkeydown = e => {
+        const target = {ArrowLeft:j-1,ArrowRight:j+1,Home:0,End:labels.length-1}[e.key];
+        if (!Number.isInteger(target) || !steps[target]) return;
+        e.preventDefault();
+        steps[target].button.focus();
+        choose(target);
+      };
+      return {button,status};
+    });
+    rows.push({track,count,steps});
+  });
+}
+function choose(index) {
+  if (!data || index < 0 || index >= labels.length) return;
+  selected = index;
+  follow = false;
+  draw();
+}
+function draw() {
+  const shown = data.tracks.filter((_,i) => filter === 'all' || filter === String(i));
+  const all = shown.flatMap(track => track.steps);
+  const count = state => all.filter(s => s.state === state).length;
+  const parts = ['已完成 ' + count('done') + ' / ' + all.length + ' 项'];
+  if (count('active')) parts.push(count('active') + ' 项进行中');
+  if (count('blocked')) parts.push(count('blocked') + ' 项受阻');
+  byId('summary').textContent = parts.join('，');
+  if (follow) {
+    const first = ['blocked','active','todo'].map(state =>
+      labels.findIndex((_,j) => shown.some(t => t.steps[j].state === state))).find(j => j >= 0);
+    selected = first ?? labels.length-1;
+  }
+  for (const button of byId('filters').children) button.setAttribute('aria-pressed',button.dataset.for === filter);
+  byId('stage').textContent = labels[selected];
+  byId('ordinal').textContent = (selected+1) + ' / ' + labels.length;
+  byId('prev').disabled = selected === 0;
+  byId('next').disabled = selected === labels.length-1;
+  const detail = document.createDocumentFragment();
+  data.tracks.forEach((track,i) => {
+    const ui = rows[i];
+    ui.track.hidden = !shown.includes(track);
+    if (ui.track.hidden) return;
+    ui.count.textContent = '已完成 ' + track.steps.filter(s => s.state === 'done').length + ' / ' + labels.length;
+    track.steps.forEach((step,j) => {
+      const {button,status} = ui.steps[j];
+      button.className = 'step ' + step.state;
+      button.setAttribute('aria-pressed',j === selected);
+      status.textContent = stateName.get(step.state);
+      button.setAttribute('aria-label',[track.name,step.label,status.textContent].join('，'));
+    });
+    const item = add(detail,'article','details-item');
+    item.dataset.track = i;
+    const title = add(item,'h3','',track.name);
+    const step = track.steps[selected];
+    add(title,'span','state '+step.state,stateName.get(step.state));
+    add(item,'p','',step.detail || '暂无阶段说明');
+  });
+  byId('explanation').replaceChildren(detail);
+}
+async function refresh(manual = false) {
+  const button = byId('refresh');
+  if (button.disabled) return;
+  button.disabled = true;
+  byId('feedback').textContent = '';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(),12000);
+  try {
+    const response = await fetch('./progress.json',{cache:'no-store',signal:controller.signal});
+    if (!response.ok) throw Error();
+    const next = await response.json();
+    if (!validate(next)) throw Error();
+    const changed = !data || JSON.stringify(next.tracks) !== JSON.stringify(data.tracks);
+    data = next;
+    if (changed) draw();
+    for (const key of ['updated','checked']) {
+      byId(key).dateTime = data[key];
+      byId(key).textContent = clock.format(new Date(data[key]));
+    }
+    for (const id of ['filters','stamp','sync','board']) byId(id).hidden = false;
+    byId('error').hidden = true;
+    if (manual) byId('feedback').textContent = changed ? '已载入最新进度' : '研究进度暂无变化';
+  } catch {
+    byId('error').textContent = data ? '刷新失败，当前显示上次成功读取的进度。' : '暂时无法读取进度，可点击刷新重试。';
+    byId('error').hidden = false;
+    if (!data) byId('summary').textContent = '等待进度数据';
+  } finally {
+    clearTimeout(timer);
+    button.disabled = false;
+  }
+}
+setup();
+for (const button of byId('filters').children) button.onclick = () => {
+  filter = button.dataset.for;
+  follow = true;
+  draw();
+};
+byId('prev').onclick = () => choose(selected-1);
+byId('next').onclick = () => choose(selected+1);
+byId('refresh').onclick = () => refresh(true);
+refresh();
+setInterval(() => refresh(),60000);
+</script>
+</body>
+</html>
